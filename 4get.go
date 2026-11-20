@@ -6,8 +6,9 @@ import (
 
 func main() {
 	subcommands := `
-	  web	  Search something on the web, it will give it in a nice looking output
-	  images  
+	  help [subcommand] Gives more information on how to use every subcommand
+	  web	  	    Search something on the web, it will give a nice looking output
+	  images  	    Search images on the web, it will give a nice looking output
 	`
 	fmt.Println(`
     ▄███                         ██     
