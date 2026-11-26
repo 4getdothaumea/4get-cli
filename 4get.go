@@ -68,7 +68,7 @@ func main() {
 		os.Exit(1)
 	}
 	if arg1 == "help" && arg2 == "help" {
-		fmt.Println("Are you stupid? This commands doesn't need any explanation")
+		fmt.Println("Are you stupid? This command doesn't need any explanation")
 		fmt.Println("Go fuck yourself")
 	}
 	if arg1 == "setup" {
