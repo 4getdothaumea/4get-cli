@@ -48,7 +48,7 @@ func actualHelp(subcommand string) {
 	if subcommand == "setup" {
 		fmt.Println("It lets you setup easily this shitty software")
 	}
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		if arg1 == "help" && arg2 == repetitiveShit[i] {
 			subcommand = "repetitive"
 		}
@@ -91,7 +91,7 @@ func main() {
 		}
 	}
 
-	for i := 0; i < 8; i++ {
+	for i := range 8 {
 		if arg1 == subcommands_arr[i] {
 			validSub = true
 			break
