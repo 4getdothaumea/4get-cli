@@ -82,7 +82,7 @@ func setup() {
 
 // MAIN THING, THIS COMMENT IS JUST SO I CAN SEE IT BECAUSE IM SO FUCKING BLIND
 func main() {
-	//This is NOT the default and should only be for test or if the user requests a self-signed certificate because this shit is dangerous as fuck
+	//This is NOT the default and should only be for test or if the user requests a self-signed certificate instance because this shit is dangerous as fuck
 	http.DefaultTransport.(*http.Transport).TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
 
 	resp, err := http.Get("https://192.168.33.51/api/v1/web?s=roblox")
