@@ -8,15 +8,20 @@ import (
 	"os"
 )
 
+// The arguments things, is in the name you idiot
+var arg1 string
+var arg2 string
+
 func shitty_help() {
-	// Shitty help
-	subcommands := `
+	if arg2 != "help" {
+		// Shitty help
+		subcommands := `
     help [subcommand]                   Gives more information on how to use every subcommand
     web|images|videos|news|music        Search something on the web (nice looking output)
     vars                                Use 'help vars' to see all env vars
     setup                               Setup your instance and default search engine
 	`
-	fmt.Println(`
+		fmt.Println(`
     ▄███                         ██     
    █▀ ██    ▄███▄██   ▄████▄   ███████  
  ▄█▀  ██   ██▀  ▀██  ██▄▄▄▄██    ██     
@@ -25,9 +30,13 @@ func shitty_help() {
       ▀▀    ▄▀▀▀ ██    ▀▀▀▀▀      ▀▀▀▀  
             ▀████▀▀                    
 			`)
-	fmt.Println(" Subcommands:")
-	fmt.Println(subcommands)
+		fmt.Println(" Subcommands:")
+		fmt.Println(subcommands)
+
+	}
 }
+
+//func actualHelp(subcommand string)
 
 func setup() {
 	// Make the shitty variables
@@ -44,15 +53,23 @@ func setup() {
 }
 
 func main() {
-	// The arguments things, is in the name you idiot
-	var arg1 string
-	//var arg2 string
-	if len(os.Args) != 1 {
+
+	if len(os.Args) > 1 {
 		arg1 = os.Args[1]
+		if len(os.Args) > 2 {
+			arg2 = os.Args[2]
+		}
 	}
 
 	if arg1 == "" || arg1 == "help" {
 		shitty_help()
+	} else {
+		fmt.Println("That is not a valid argument")
+		os.Exit(1)
+	}
+	if arg1 == "help" && arg2 == "help" {
+		fmt.Println("Are you stupid? This commands doesn't need any explanation")
+		fmt.Println("Go fuck yourself")
 	}
 	if arg1 == "setup" {
 		setup()
