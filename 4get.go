@@ -34,13 +34,21 @@ func shitty_help() {
 
 }
 
+func repetitiveHelp() {
+	fmt.Println(`The syntax is: 
+	web|images|videos|news|music <query>
+	It will give a nice looking output, if you use the env var GIVE_4GET_JSON=true (not added yet) 
+	it will give the original JSON that the API gave
+	`)
+}
+
 func actualHelp(subcommand string) {
-	if subcommand == "web" || subcommand == "images" || subcommand == "videos" || subcommand == "news" || subcommand == "music" {
-		fmt.Println(`The syntax is: 
-web|images|videos|news|music <query>
-It will give a nice looking output, if you use the env var GIVE_4GET_JSON=true 
-it will give the original JSON that the API gave
-`)
+	if subcommand == "vars" {
+		fmt.Println("Right now there is no env vars but the planned ones are:")
+		fmt.Println("GIVE_4GET_JSON=true will give the raw JSON given by the API")
+	}
+	if subcommand == "setup" {
+		fmt.Println("It lets you setup easily this shitty software")
 	}
 }
 
@@ -59,6 +67,7 @@ func setup() {
 }
 
 func main() {
+	repetitiveShit := [5]string{"web", "images", "videos", "news", "music"}
 
 	if len(os.Args) > 1 {
 		arg1 = os.Args[1]
@@ -69,16 +78,29 @@ func main() {
 
 	if arg1 == "" {
 		shitty_help()
+		os.Exit(0)
 	}
 	if arg1 == "help" && arg2 == "" {
 		fmt.Println("So... This might be a surprise for you but you gotta use this to learn how a subcommand works")
+		os.Exit(0)
 	}
 	if arg1 == "help" && arg2 == "help" {
 		fmt.Println("Are you stupid? This command doesn't need any explanation")
 		fmt.Println("Go fuck yourself")
+		os.Exit(0)
 	}
-	if arg1 == "help" && arg2 == "web" {
-		actualHelp("web")
+	if arg1 == "help" && arg2 == "vars" {
+		actualHelp(arg2)
+		os.Exit(0)
+	}
+	if arg1 == "help" && arg2 == "setup" {
+		actualHelp(arg2)
+		os.Exit(0)
+	}
+	for i := 0; i < 5; i++ {
+		if arg1 == "help" && arg2 == repetitiveShit[i] {
+			repetitiveHelp()
+		}
 	}
 	if arg1 == "setup" {
 		setup()
