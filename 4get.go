@@ -34,6 +34,7 @@ func shitty_help() {
 
 }
 
+// Is this even good
 func actualHelp(subcommand string) {
 	repetitiveShit := [5]string{"web", "images", "videos", "news", "music"}
 
@@ -63,6 +64,7 @@ func actualHelp(subcommand string) {
 	}
 }
 
+// How the fuck am I going to do this json no worky last time :(
 func setup() {
 	// Make the shitty variables
 	sscertVar := "i"
