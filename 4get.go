@@ -34,21 +34,32 @@ func shitty_help() {
 
 }
 
-func repetitiveHelp() {
-	fmt.Println(`The syntax is: 
+func actualHelp(subcommand string) {
+	repetitiveShit := [5]string{"web", "images", "videos", "news", "music"}
+
+	if subcommand == "vars" {
+		fmt.Println("Right now there is no env vars but the planned ones are:")
+		fmt.Println("GIVE_4GET_JSON=true will give the raw JSON given by the API")
+	} else {
+		fmt.Println("Not a valid subcommand to provide help, you idiot")
+	}
+
+	if subcommand == "setup" {
+		fmt.Println("It lets you setup easily this shitty software")
+	}
+	for i := 0; i < 5; i++ {
+		if arg1 == "help" && arg2 == repetitiveShit[i] {
+			subcommand = "repetitive"
+		}
+	}
+
+	if subcommand == "repetitive" {
+		fmt.Println(`The syntax is: 
 	web|images|videos|news|music <query>
 	It will give a nice looking output, if you use the env var GIVE_4GET_JSON=true (not added yet) 
 	it will give the original JSON that the API gave
 	`)
-}
 
-func actualHelp(subcommand string) {
-	if subcommand == "vars" {
-		fmt.Println("Right now there is no env vars but the planned ones are:")
-		fmt.Println("GIVE_4GET_JSON=true will give the raw JSON given by the API")
-	}
-	if subcommand == "setup" {
-		fmt.Println("It lets you setup easily this shitty software")
 	}
 }
 
@@ -66,14 +77,32 @@ func setup() {
 
 }
 
+// MAIN THING, THIS COMMENT IS JUST SO I CAN SEE IT BECAUSE IM SO FUCKING BLIND
 func main() {
-	repetitiveShit := [5]string{"web", "images", "videos", "news", "music"}
+	subcommands_arr := [8]string{"help", "web", "images", "music", "videos", "news", "setup", ""}
+	var validSub bool
 
 	if len(os.Args) > 1 {
 		arg1 = os.Args[1]
 		if len(os.Args) > 2 {
 			arg2 = os.Args[2]
 		}
+	}
+
+	for i := 0; i < 8; i++ {
+		if arg1 == subcommands_arr[i] {
+			validSub = true
+			break
+		} else {
+			validSub = false
+		}
+		if arg2 != "" {
+			validSub = true
+		}
+	}
+
+	if !validSub {
+		fmt.Println("Not a valid subcommand you idiot")
 	}
 
 	if arg1 == "" {
@@ -89,19 +118,11 @@ func main() {
 		fmt.Println("Go fuck yourself")
 		os.Exit(0)
 	}
-	if arg1 == "help" && arg2 == "vars" {
+	if arg1 == "help" && arg2 != "" {
 		actualHelp(arg2)
 		os.Exit(0)
 	}
-	if arg1 == "help" && arg2 == "setup" {
-		actualHelp(arg2)
-		os.Exit(0)
-	}
-	for i := 0; i < 5; i++ {
-		if arg1 == "help" && arg2 == repetitiveShit[i] {
-			repetitiveHelp()
-		}
-	}
+
 	if arg1 == "setup" {
 		setup()
 	}
