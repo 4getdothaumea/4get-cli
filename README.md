@@ -1,4 +1,4 @@
-# 4get command-line interface
+# 4get command-line interface(WIP)
 
 Uhh, so this tool is just practice to handle http requests and JSON, it isn't very serious but you can still use it anyways
 
