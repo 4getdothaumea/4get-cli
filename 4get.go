@@ -2,10 +2,10 @@ package main
 
 import (
 	//"encoding/json"
-	"crypto/tls"
+	//"crypto/tls"
 	"fmt"
-	"io"
-	"net/http"
+	//"io"
+	//"net/http"
 	"os"
 )
 
@@ -82,22 +82,6 @@ func setup() {
 
 // MAIN THING, THIS COMMENT IS JUST SO I CAN SEE IT BECAUSE IM SO FUCKING BLIND
 func main() {
-	//This is NOT the default and should only be for test or if the user requests a self-signed certificate instance because this shit is dangerous as fuck
-	http.DefaultTransport.(*http.Transport).TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
-
-	resp, err := http.Get("https://192.168.33.51/api/v1/web?s=roblox")
-	if err != nil {
-		panic(err)
-	}
-	defer resp.Body.Close()
-
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(string(body))
-	//end of shitty test
 
 	subcommands_arr := [8]string{"help", "web", "images", "music", "videos", "news", "setup", ""}
 	var validSub bool
