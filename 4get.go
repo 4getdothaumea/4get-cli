@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"strconv"
+
 	//"io"
 	"net/http"
 	"os"
@@ -129,11 +131,25 @@ func loadConfig() configtofourget {
 }
 
 func searchweb(typesearch string, thingtosearch string) {
+	searchegs := [10]string{"duckduckgo", "brave", "yandex", "google", "google_api", "google_cse", "yahoo_japan", "startpage", "mojeek", "default"}
 	cfg := loadConfig()
+	envraw := os.Getenv("GIVE_4GET_JSON")
+	israw, err := strconv.ParseBool(envraw)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if israw {
+
+	}
 	if cfg.SelfSigned {
 		http.DefaultTransport.(*http.Transport).TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
 	}
 
+	for i := range 10 {
+		if cfg.Searcheg != searchegs[i] {
+			log.Fatal("Your search engine is not supported or does not exists")
+		}
+	}
 }
 
 // MAIN THING, THIS COMMENT IS JUST SO I CAN SEE IT BECAUSE IM SO FUCKING BLIND
