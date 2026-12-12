@@ -1,17 +1,29 @@
 package main
 
 import (
-	//"encoding/json"
-	//"crypto/tls"
+	"crypto/tls"
+	"encoding/json"
 	"fmt"
+	"log"
 	//"io"
-	//"net/http"
+	"net/http"
 	"os"
+	"strings"
 )
 
 // The arguments things, is in the name you idiot
 var arg1 string
 var arg2 string
+var sscertVar string
+var sscertVarBool bool
+var instanceVar string
+var searchegVar string
+
+type configtofourget struct {
+	SelfSigned      bool   `json:"selfSigned"`
+	Instancefourget string `json:"instancefourget"`
+	Searcheg        string `json:"searcheg"`
+}
 
 func shitty_help() {
 	// Shitty help
@@ -50,7 +62,7 @@ func actualHelp(subcommand string) {
 		fmt.Println("It lets you setup easily this shitty software")
 	}
 	for i := range 5 {
-		if arg1 == "help" && arg2 == repetitiveShit[i] {
+		if arg2 == repetitiveShit[i] {
 			subcommand = "repetitive"
 		}
 	}
@@ -68,21 +80,64 @@ func actualHelp(subcommand string) {
 // How the fuck am I going to do this json no worky last time :(
 func setup() {
 	// Make the shitty variables
-	sscertVar := "i"
-	instanceVar := "like"
-	searchegVar := "cats"
-	fmt.Print("Does your instance haves a self-signed certificate? (y/n)")
+	// For setup
+	fmt.Print("Does your instance haves a self-signed certificate? (y/n): ")
 	fmt.Scanln(&sscertVar)
-	fmt.Print("Where does the instance lives?(example: https://4get.ca)")
+	if strings.ToLower(sscertVar) == "y" {
+		sscertVarBool = true
+	}
+	if strings.ToLower(sscertVar) == "n" {
+		sscertVarBool = false
+	}
+	fmt.Print("Where does the instance lives?(example: https://4get.ca): ")
 	fmt.Scanln(&instanceVar)
-	fmt.Print("What search engine do you want to use?(blank for default search engine of the instance)")
+	fmt.Print("What search engine do you want to use?(blank for default search engine of the instance): ")
 	fmt.Scanln(&searchegVar)
+	if searchegVar == "" {
+		searchegVar = "default"
+	}
+
+	if searchegVar != "" {
+		searchegVar = strings.ToLower(searchegVar)
+	}
+
+	// The actual setup
+	config := configtofourget{sscertVarBool, instanceVar, searchegVar}
+	prettyconfig, err := json.MarshalIndent(config, "", "  ")
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println("This is how the configuration looks like:")
+	fmt.Println(string(prettyconfig))
+
+	err = os.WriteFile("config.json", prettyconfig, 0644)
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
+func loadConfig() configtofourget {
+	var cfg configtofourget
+	raw, err := os.ReadFile("config.json")
+	if err != nil {
+		return cfg
+	}
+	if err := json.Unmarshal(raw, &cfg); err != nil {
+		log.Fatal("config.json no worky: ", err)
+	}
+	return cfg
+}
+
+func searchweb(typesearch string, thingtosearch string) {
+	cfg := loadConfig()
+	if cfg.SelfSigned {
+		http.DefaultTransport.(*http.Transport).TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
+	}
 
 }
 
 // MAIN THING, THIS COMMENT IS JUST SO I CAN SEE IT BECAUSE IM SO FUCKING BLIND
 func main() {
-
 	subcommands_arr := [8]string{"help", "web", "images", "music", "videos", "news", "setup", ""}
 	var validSub bool
 
@@ -129,5 +184,11 @@ func main() {
 
 	if arg1 == "setup" {
 		setup()
+	}
+	if arg1 == "web" && arg2 == "" {
+		fmt.Println("Are you actually going to search something?")
+	}
+	if arg1 == "web" && arg2 != "" {
+		searchweb("web", arg2)
 	}
 }
