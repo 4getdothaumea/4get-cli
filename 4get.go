@@ -4,12 +4,11 @@ import (
 	"crypto/tls"
 	"encoding/json"
 	"fmt"
+	"io"
 	"log"
-	"strconv"
-
-	//"io"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 )
 
@@ -91,7 +90,7 @@ func setup() {
 	if strings.ToLower(sscertVar) == "n" {
 		sscertVarBool = false
 	}
-	fmt.Print("Where does the instance lives?(example: https://4get.ca): ")
+	fmt.Print("Where does the instance lives?(example: 4get.ca): ")
 	fmt.Scanln(&instanceVar)
 	fmt.Print("What search engine do you want to use?(blank for default search engine of the instance): ")
 	fmt.Scanln(&searchegVar)
@@ -132,23 +131,47 @@ func loadConfig() configtofourget {
 
 func searchweb(typesearch string, thingtosearch string) {
 	searchegs := [10]string{"duckduckgo", "brave", "yandex", "google", "google_api", "google_cse", "yahoo_japan", "startpage", "mojeek", "default"}
+	validTypes := [5]string{"web", "images", "videos", "news", "music"}
 	cfg := loadConfig()
 	envraw := os.Getenv("GIVE_4GET_JSON")
 	israw, err := strconv.ParseBool(envraw)
+	var validtype bool
+
+	for i := range validTypes {
+		if typesearch == validTypes[i] {
+			validtype = true
+		}
+	}
+
 	if err != nil {
 		log.Fatal(err)
 	}
-	if israw {
 
-	}
 	if cfg.SelfSigned {
 		http.DefaultTransport.(*http.Transport).TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
 	}
 
 	for i := range 10 {
 		if cfg.Searcheg != searchegs[i] {
-			log.Fatal("Your search engine is not supported or does not exists")
+			if i == 10 {
+				log.Fatal("Your search engine is not supported or does not exists")
+			}
 		}
+	}
+
+	if israw && validtype {
+		resp, err := http.Get("https://" + cfg.Instancefourget + "/api/v1/web?s=" + string(thingtosearch))
+		if err != nil {
+			log.Fatal("Something happened when requesting the thing to the api: ", err)
+		}
+		defer resp.Body.Close()
+
+		body, err := io.ReadAll(resp.Body)
+
+		if err != nil {
+			log.Fatal("Something happened: ", err)
+		}
+		fmt.Println(string(body))
 	}
 }
 
