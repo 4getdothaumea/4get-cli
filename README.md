@@ -3,3 +3,31 @@
 Uhh, so this tool is just practice to handle http requests and JSON, it isn't very serious but you can still use it anyways
 
 Maybe a easy way to setup the API for your shitty app/bot/whatever?
+
+## How to use this
+
+So, to use this is very simple, first you need to build it with go like:
+
+> Make sure you have go installed in your system
+
+```bash
+go build 4get.go
+```
+
+After that you just do
+
+```bash
+./4get setup
+```
+
+After that very simple setup you just can use it, to know the commands just run
+
+```bash
+./4get
+```
+
+or 
+
+```bash
+./4get help
+```
