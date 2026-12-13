@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"crypto/tls"
 	"encoding/json"
 	"fmt"
@@ -110,16 +111,25 @@ func setup() {
 	}
 	fmt.Println("This is how the configuration looks like:")
 	fmt.Println(string(prettyconfig))
-
-	err = os.WriteFile("config.json", prettyconfig, 0644)
+	user := os.Getenv("USER")
+	configdir := "/home/" + user + "/.config/4get/"
+	if err := os.MkdirAll(configdir, os.ModePerm); err != nil {
+		log.Fatal("Something happened when creating config: ", err)
+	}
+	configlocation := configdir + "config.json"
+	err = os.WriteFile(configlocation, prettyconfig, 0644)
 	if err != nil {
 		log.Fatal(err)
 	}
 }
 
 func loadConfig() configtofourget {
+	user := os.Getenv("USER")
+	configdir := "/home/" + user + "/.config/4get/"
+	configlocation := configdir + "config.json"
+
 	var cfg configtofourget
-	raw, err := os.ReadFile("config.json")
+	raw, err := os.ReadFile(configlocation)
 	if err != nil {
 		return cfg
 	}
@@ -134,17 +144,21 @@ func searchweb(typesearch string, thingtosearch string) {
 	validTypes := [5]string{"web", "images", "videos", "news", "music"}
 	cfg := loadConfig()
 	envraw := os.Getenv("GIVE_4GET_JSON")
-	israw, err := strconv.ParseBool(envraw)
+	israw := false
+	if envraw != "" {
+		panconqueso, err := strconv.ParseBool(envraw)
+		if err != nil {
+			log.Fatal("Something happened: ", err)
+		}
+		israw = panconqueso
+	}
+
 	var validtype bool
 
 	for i := range validTypes {
 		if typesearch == validTypes[i] {
 			validtype = true
 		}
-	}
-
-	if err != nil {
-		log.Fatal(err)
 	}
 
 	if cfg.SelfSigned {
@@ -167,11 +181,48 @@ func searchweb(typesearch string, thingtosearch string) {
 		defer resp.Body.Close()
 
 		body, err := io.ReadAll(resp.Body)
-
 		if err != nil {
 			log.Fatal("Something happened: ", err)
 		}
-		fmt.Println(string(body))
+		var pretty bytes.Buffer
+		if err := json.Indent(&pretty, body, "", "   "); err != nil {
+			log.Fatal("Shit didn't work: ", err)
+		}
+		fmt.Println(pretty.String())
+	}
+	if !israw && validtype {
+		resp, err := http.Get("https://" + cfg.Instancefourget + "/api/v1/web?s=" + string(thingtosearch))
+		if err != nil {
+			log.Fatal("Something happened when requesting the thing to the api: ", err)
+		}
+		defer resp.Body.Close()
+
+		body, err := io.ReadAll(resp.Body)
+		if err != nil {
+			log.Fatal("Something happened: ", err)
+		}
+		var pretty bytes.Buffer
+		if err := json.Indent(&pretty, body, "", "   "); err != nil {
+			log.Fatal("Shit didn't work: ", err)
+		}
+		var result map[string]json.RawMessage
+		if err := json.Unmarshal(body, &result); err != nil {
+			log.Fatal("Very bad: ", err)
+		}
+
+		var results []struct {
+			Title       string `json:"title"`
+			URL         string `json:"url"`
+			Description string `json:"description"`
+			Related     string `json:"related"`
+		}
+		if err := json.Unmarshal(result["web"], &results); err != nil {
+			log.Fatal("Shit: ", err)
+		}
+
+		for _, item := range results {
+			fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n└Description:\033[0;93m%s\033[0;93m\n\n", item.Title, item.URL, item.Description)
+		}
 	}
 }
 
