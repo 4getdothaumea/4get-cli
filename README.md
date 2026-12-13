@@ -20,7 +20,7 @@ After that you just do
 ./4get setup
 ```
 
-After that very simple setup you just can use it, to know the commands just run
+After that very simple setup you can just use it, to know the commands just run
 
 ```bash
 ./4get
