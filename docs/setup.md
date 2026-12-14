@@ -8,7 +8,7 @@ When executing
 
 It will ask three questions, for the search engine the available ones are
 
-- duckduckgo
+- ddg (duckduckgo)
 - brave
 - yandex
 - google

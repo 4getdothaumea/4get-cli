@@ -54,7 +54,6 @@ func actualHelp(subcommand string) {
 	repetitiveShit := [5]string{"web", "images", "videos", "news", "music"}
 
 	if subcommand == "vars" {
-		fmt.Println("Right now there is no env vars but the planned ones are:")
 		fmt.Println("GIVE_4GET_JSON=true will give the raw JSON given by the API")
 	} else {
 		fmt.Println("Not a valid subcommand to provide help, you idiot")
@@ -72,7 +71,7 @@ func actualHelp(subcommand string) {
 	if subcommand == "repetitive" {
 		fmt.Println(`The syntax is: 
 	web|images|videos|news|music <query>
-	It will give a nice looking output, if you use the env var GIVE_4GET_JSON=true (not added yet) 
+	It will give a nice looking output, if you use the env var GIVE_4GET_JSON=true
 	it will give the original JSON that the API gave
 	`)
 
@@ -140,7 +139,7 @@ func loadConfig() configtofourget {
 }
 
 func searchweb(typesearch string, thingtosearch string) {
-	searchegs := [10]string{"duckduckgo", "brave", "yandex", "google", "google_api", "google_cse", "yahoo_japan", "startpage", "mojeek", "default"}
+	searchegs := [10]string{"ddg", "brave", "yandex", "google", "google_api", "google_cse", "yahoo_japan", "startpage", "mojeek", "default"}
 	validTypes := [5]string{"web", "images", "videos", "news", "music"}
 	cfg := loadConfig()
 	envraw := os.Getenv("GIVE_4GET_JSON")
