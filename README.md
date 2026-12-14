@@ -25,3 +25,11 @@ After that very simple setup you can just use it, to know the commands just run
 ```bash
 ./4get
 ```
+
+## To do
+
+- [ ]Implement cookie support for instances with captcha
+- [ ]Render images when searching images
+- [ ]Implement npt support
+- [ ]Cache responses
+- [x]Make the output look nice
