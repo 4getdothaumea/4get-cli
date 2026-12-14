@@ -25,9 +25,3 @@ After that very simple setup you can just use it, to know the commands just run
 ```bash
 ./4get
 ```
-
-or 
-
-```bash
-./4get help
-```
