@@ -38,3 +38,4 @@ When clicking the issues section it will redirect you to https://github.com/4get
 - [ ]Cache responses
 - [x]Make the output look nice
 - [ ]Make a rewrite of 4get with Go and call it 4got
+- [ ]Make images|videos|news|music work
