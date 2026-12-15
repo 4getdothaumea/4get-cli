@@ -4,6 +4,8 @@ Uhh, so this tool is just practice to handle http requests and JSON, it isn't ve
 
 Maybe a easy way to setup the API for your shitty app/bot/whatever?
 
+There is a mirror of this in github at https://github.com/4getdothaumea/4get-cli, the original is at https://git.haumea-sh.org/haumea/4get-cli
+
 ## How to use this
 
 So, to use this is very simple, first you need to build it with go like:
