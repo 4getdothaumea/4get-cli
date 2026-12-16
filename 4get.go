@@ -55,11 +55,13 @@ func actualHelp(subcommand string) {
 	if subcommand == "vars" {
 		fmt.Println("GIVE_4GET_JSON=true will give the raw JSON given by the API.\n")
 		fmt.Println("4GET_COOKIE=INSERT_YOUR_PASS_COOKIE_HERE works for an instance which uses the captcha, so you use a cookie that already made the captcha, commonly with a single cookie you can make 100 requests in 24 hours, after that it will expire and you need to get a new one.\n")
-		fmt.Println("4GET_NEXT_PAGE=n n is the page you want to visit, mind you this is kind of slow since it requires to get the first npt, then the second one, so the bigger the number, the more time it will take(see https://192.168.33.51/api.txt#:~:text=Get%20the%20next%20page%20of%20results) sometimes servers also don't work gud and the other pages will not load\n")
+		fmt.Println("4GET_NEXT_PAGE=n n is the page you want to visit, mind you this is kind of slow since it requires to get the first npt, then the second one, so the bigger the number, the more time it will take(see https://4get.ca/api.txt#:~:text=Get%20the%20next%20page%20of%20results) sometimes servers also don't work gud and the other pages will not load\n")
+		os.Exit(0)
 	}
 
 	if subcommand == "setup" {
 		fmt.Println("It lets you setup easily this shitty software")
+		os.Exit(0)
 	}
 	for i := range 5 {
 		if arg2 == repetitiveShit[i] {
@@ -73,6 +75,7 @@ func actualHelp(subcommand string) {
 	It will give a nice looking output, if you use the env var GIVE_4GET_JSON=true
 	it will give the original JSON that the API gave
 	`)
+		os.Exit(0)
 	} else {
 		fmt.Println("Not a valid subcommand to provide help you idiot")
 		os.Exit(1)
@@ -248,6 +251,7 @@ func main() {
 	subcommands_arr := [8]string{"help", "web", "images", "music", "videos", "news", "setup", ""}
 	var validSub bool
 
+	// For anyone new in golang try to learn it, this is to make sure we don't extract the arguments if they are empty or else golang will panic
 	if len(os.Args) > 1 {
 		arg1 = os.Args[1]
 		if len(os.Args) > 2 {
@@ -255,6 +259,7 @@ func main() {
 		}
 	}
 
+	// We make sure the subcommand is valid so any retarded guy doesn't fuck up the thing and like,	doesn't say "erm your software doesn't work" and its just a subcommand that is not typed correctly
 	for i := range 8 {
 		if arg1 == subcommands_arr[i] {
 			validSub = true
@@ -269,7 +274,9 @@ func main() {
 
 	if !validSub {
 		fmt.Println("Not a valid subcommand you idiot")
+		shitty_help()
 	}
+
 	args := os.Args[1:]
 
 	if len(args) == 0 {
@@ -291,8 +298,12 @@ func main() {
 	searchtheweb := [5]string{"web", "images", "videos", "news", "music"}
 
 	for i := range searchtheweb {
+
 		if arg1 == searchtheweb[i] && arg2 != "" {
 			searchweb(searchtheweb[i], strings.ReplaceAll(arg2, " ", "%20"))
+		}
+		if arg1 == searchtheweb[i] && arg2 == "" {
+			fmt.Println("Are you actually going to search something?")
 		}
 	}
 
