@@ -53,11 +53,9 @@ func actualHelp(subcommand string) {
 	repetitiveShit := [5]string{"web", "images", "videos", "news", "music"}
 
 	if subcommand == "vars" {
-		fmt.Println("GIVE_4GET_JSON=true will give the raw JSON given by the API.")
-		fmt.Println("4GET_COOKIE=INSERT_YOUR_PASS_COOKIE_HERE works for an instance which uses the captcha, so you use a cookie that already made the captcha, commonly with a single cookie you can make 100 requests in 24 hours, after that it will expire and you need to get a new one.")
-		fmt.Println("4GET_NEXT_PAGE=n n is the page you want to visit, mind you this is kind of slow since it requires to get the first npt, then the second one, so the bigger the number, the more time it will take(see https://192.168.33.51/api.txt#:~:text=Get%20the%20next%20page%20of%20results) sometimes servers also don't work gud and the other pages will not load")
-	} else {
-		fmt.Println("Not a valid subcommand to provide help, you idiot")
+		fmt.Println("GIVE_4GET_JSON=true will give the raw JSON given by the API.\n")
+		fmt.Println("4GET_COOKIE=INSERT_YOUR_PASS_COOKIE_HERE works for an instance which uses the captcha, so you use a cookie that already made the captcha, commonly with a single cookie you can make 100 requests in 24 hours, after that it will expire and you need to get a new one.\n")
+		fmt.Println("4GET_NEXT_PAGE=n n is the page you want to visit, mind you this is kind of slow since it requires to get the first npt, then the second one, so the bigger the number, the more time it will take(see https://192.168.33.51/api.txt#:~:text=Get%20the%20next%20page%20of%20results) sometimes servers also don't work gud and the other pages will not load\n")
 	}
 
 	if subcommand == "setup" {
@@ -75,7 +73,9 @@ func actualHelp(subcommand string) {
 	It will give a nice looking output, if you use the env var GIVE_4GET_JSON=true
 	it will give the original JSON that the API gave
 	`)
-
+	} else {
+		fmt.Println("Not a valid subcommand to provide help you idiot")
+		os.Exit(1)
 	}
 }
 
@@ -270,34 +270,22 @@ func main() {
 	if !validSub {
 		fmt.Println("Not a valid subcommand you idiot")
 	}
+	args := os.Args[1:]
 
-	if arg1 == "" {
+	if len(args) == 0 {
 		shitty_help()
-		os.Exit(0)
 	}
-
-	if arg1 == "help" && arg2 == "" {
-		fmt.Println("So... This might be a surprise for you but you gotta use this to learn how a subcommand works")
-		os.Exit(0)
-	}
-
-	if arg1 == "help" && arg2 == "help" {
-		fmt.Println("Are you stupid? This command doesn't need any explanation")
-		fmt.Println("Go fuck yourself")
-		os.Exit(0)
-	}
-
-	if arg1 == "help" && arg2 != "" {
-		actualHelp(arg2)
-		os.Exit(0)
-	}
-
-	if arg1 == "setup" {
-		setup()
-	}
-
-	if arg1 == "web" && arg2 == "" {
-		fmt.Println("Are you actually going to search something?")
+	if len(args) != 0 {
+		switch args[0] {
+		case "help":
+			if arg2 == "" {
+				fmt.Println("So... This might be a surprise for you but you gotta use this to learn how a subcommand works")
+			} else {
+				actualHelp(arg2)
+			}
+		case "setup":
+			setup()
+		}
 	}
 
 	searchtheweb := [5]string{"web", "images", "videos", "news", "music"}
