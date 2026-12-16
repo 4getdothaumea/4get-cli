@@ -54,7 +54,9 @@ func actualHelp(subcommand string) {
 	repetitiveShit := [5]string{"web", "images", "videos", "news", "music"}
 
 	if subcommand == "vars" {
-		fmt.Println("GIVE_4GET_JSON=true will give the raw JSON given by the API")
+		fmt.Println("GIVE_4GET_JSON=true will give the raw JSON given by the API.")
+		fmt.Println("4GET_COOKIE=INSERT_YOUR_PASS_COOKIE_HERE works for an instance which uses the captcha, so you use a cookie that already made the captcha, commonly with a single cookie you can make 100 requests in 24 hours, after that it will expire and you need to get a new one.")
+		fmt.Println("4GET_NEXT_PAGE=n n is the page you want to visit, mind you this is kind of slow since it requires to get the first npt, then the second one, so the bigger the number, the more time it will take(see https://192.168.33.51/api.txt#:~:text=Get%20the%20next%20page%20of%20results) sometimes servers also don't work gud and the other pages will not load")
 	} else {
 		fmt.Println("Not a valid subcommand to provide help, you idiot")
 	}
@@ -138,8 +140,11 @@ func loadConfig() configtofourget {
 	return cfg
 }
 
+// Apocalipsis virtual
+// This could be a perfect example for https://suckless.org/sucks/
 func searchweb(typesearch string, thingtosearch string) {
 	searchegs := [10]string{"ddg", "brave", "yandex", "google", "google_api", "google_cse", "yahoo_japan", "startpage", "mojeek", "default"}
+	// If you ask "Why are you checking if the type is correct if its hardcoded into the if?" that is because so I don't fuck up the hardcoded thing
 	validTypes := [5]string{"web", "images", "videos", "news", "music"}
 	cfg := loadConfig()
 	envraw := os.Getenv("GIVE_4GET_JSON")
@@ -173,10 +178,11 @@ func searchweb(typesearch string, thingtosearch string) {
 	}
 
 	if israw && validtype {
-		resp, err := http.Get("https://" + cfg.Instancefourget + "/api/v1/web?s=" + string(thingtosearch))
+		resp, err := http.Get("https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?s=" + string(thingtosearch))
 		if err != nil {
 			log.Fatal("Something happened when requesting the thing to the api: ", err)
 		}
+
 		defer resp.Body.Close()
 
 		body, err := io.ReadAll(resp.Body)
@@ -190,7 +196,8 @@ func searchweb(typesearch string, thingtosearch string) {
 		fmt.Println(pretty.String())
 	}
 	if !israw && validtype {
-		resp, err := http.Get("https://" + cfg.Instancefourget + "/api/v1/web?s=" + string(thingtosearch))
+		// Un hombre se ha tirado de un puente, no se habia enterado que existe la muerte
+		resp, err := http.Get("https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?s=" + string(thingtosearch))
 		if err != nil {
 			log.Fatal("Something happened when requesting the thing to the api: ", err)
 		}
@@ -219,13 +226,13 @@ func searchweb(typesearch string, thingtosearch string) {
 			log.Fatal("Shit: ", err)
 		}
 
+		// ANSI is totally readable
 		for _, item := range results {
 			fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n└Description:\033[0;93m%s\033[0;93m\n\n", item.Title, item.URL, item.Description)
 		}
 	}
 }
 
-// MAIN THING, THIS COMMENT IS JUST SO I CAN SEE IT BECAUSE IM SO FUCKING BLIND
 func main() {
 	subcommands_arr := [8]string{"help", "web", "images", "music", "videos", "news", "setup", ""}
 	var validSub bool
@@ -257,15 +264,18 @@ func main() {
 		shitty_help()
 		os.Exit(0)
 	}
+
 	if arg1 == "help" && arg2 == "" {
 		fmt.Println("So... This might be a surprise for you but you gotta use this to learn how a subcommand works")
 		os.Exit(0)
 	}
+
 	if arg1 == "help" && arg2 == "help" {
 		fmt.Println("Are you stupid? This command doesn't need any explanation")
 		fmt.Println("Go fuck yourself")
 		os.Exit(0)
 	}
+
 	if arg1 == "help" && arg2 != "" {
 		actualHelp(arg2)
 		os.Exit(0)
@@ -274,10 +284,17 @@ func main() {
 	if arg1 == "setup" {
 		setup()
 	}
+
 	if arg1 == "web" && arg2 == "" {
 		fmt.Println("Are you actually going to search something?")
 	}
-	if arg1 == "web" && arg2 != "" {
-		searchweb("web", arg2)
+
+	searchtheweb := [5]string{"web", "images", "videos", "news", "music"}
+
+	for i := range searchtheweb {
+		if arg1 == searchtheweb[i] && arg2 != "" {
+			searchweb(searchtheweb[i], strings.ReplaceAll(arg2, " ", "%20"))
+		}
 	}
+
 }
