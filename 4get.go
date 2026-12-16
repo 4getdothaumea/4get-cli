@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"log"
 	"net/http"
 	"os"
 	"strconv"
@@ -108,19 +107,22 @@ func setup() {
 	config := configtofourget{sscertVarBool, instanceVar, searchegVar}
 	prettyconfig, err := json.MarshalIndent(config, "", "  ")
 	if err != nil {
-		log.Fatal(err)
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
 	}
 	fmt.Println("This is how the configuration looks like:")
 	fmt.Println(string(prettyconfig))
 	user := os.Getenv("USER")
 	configdir := "/home/" + user + "/.config/4get/"
 	if err := os.MkdirAll(configdir, os.ModePerm); err != nil {
-		log.Fatal("Something happened when creating config: ", err)
+		fmt.Fprintln(os.Stderr, "Something happened when creating config: ", err)
+		os.Exit(1)
 	}
 	configlocation := configdir + "config.json"
 	err = os.WriteFile(configlocation, prettyconfig, 0644)
 	if err != nil {
-		log.Fatal(err)
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
 	}
 }
 
@@ -135,7 +137,8 @@ func loadConfig() configtofourget {
 		return cfg
 	}
 	if err := json.Unmarshal(raw, &cfg); err != nil {
-		log.Fatal("config.json no worky: ", err)
+		fmt.Fprintln(os.Stderr, "config.json no worky: ", err)
+		os.Exit(1)
 	}
 	return cfg
 }
@@ -152,7 +155,8 @@ func searchweb(typesearch string, thingtosearch string) {
 	if envraw != "" {
 		panconqueso, err := strconv.ParseBool(envraw)
 		if err != nil {
-			log.Fatal("Something happened: ", err)
+			fmt.Fprintln(os.Stderr, "Something happened: ", err)
+			os.Exit(1)
 		}
 		israw = panconqueso
 	}
@@ -172,7 +176,8 @@ func searchweb(typesearch string, thingtosearch string) {
 	for i := range 10 {
 		if cfg.Searcheg != searchegs[i] {
 			if i == 10 {
-				log.Fatal("Your search engine is not supported or does not exists")
+				fmt.Fprintln(os.Stderr, "Your search engine is not supported or does not exists")
+				os.Exit(1)
 			}
 		}
 	}
@@ -180,18 +185,20 @@ func searchweb(typesearch string, thingtosearch string) {
 	if israw && validtype {
 		resp, err := http.Get("https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?s=" + string(thingtosearch))
 		if err != nil {
-			log.Fatal("Something happened when requesting the thing to the api: ", err)
+			fmt.Fprintln(os.Stderr, "Something happened when requesting the thing to the api: ", err)
+			os.Exit(1)
 		}
 
 		defer resp.Body.Close()
 
 		body, err := io.ReadAll(resp.Body)
 		if err != nil {
-			log.Fatal("Something happened: ", err)
+			fmt.Fprintln(os.Stderr, "Something happened: ", err)
 		}
 		var pretty bytes.Buffer
 		if err := json.Indent(&pretty, body, "", "   "); err != nil {
-			log.Fatal("Shit didn't work: ", err)
+			fmt.Fprintln(os.Stderr, "Shit didn't work: ", err)
+			os.Exit(1)
 		}
 		fmt.Println(pretty.String())
 	}
@@ -199,21 +206,25 @@ func searchweb(typesearch string, thingtosearch string) {
 		// Un hombre se ha tirado de un puente, no se habia enterado que existe la muerte
 		resp, err := http.Get("https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?s=" + string(thingtosearch))
 		if err != nil {
-			log.Fatal("Something happened when requesting the thing to the api: ", err)
+			fmt.Fprintln(os.Stderr, "Something happened when requesting the thing to the api: ", err)
+			os.Exit(1)
 		}
 		defer resp.Body.Close()
 
 		body, err := io.ReadAll(resp.Body)
 		if err != nil {
-			log.Fatal("Something happened: ", err)
+			fmt.Fprintln(os.Stderr, "Something happened: ", err)
+			os.Exit(1)
 		}
 		var pretty bytes.Buffer
 		if err := json.Indent(&pretty, body, "", "   "); err != nil {
-			log.Fatal("Shit didn't work: ", err)
+			fmt.Fprintln(os.Stderr, "Shit didn't work: ", err)
+			os.Exit(1)
 		}
 		var result map[string]json.RawMessage
 		if err := json.Unmarshal(body, &result); err != nil {
-			log.Fatal("Very bad: ", err)
+			fmt.Fprintln(os.Stderr, "Very bad: ", err)
+			os.Exit(1)
 		}
 
 		var results []struct {
@@ -223,7 +234,7 @@ func searchweb(typesearch string, thingtosearch string) {
 			Related     string `json:"related"`
 		}
 		if err := json.Unmarshal(result["web"], &results); err != nil {
-			log.Fatal("Shit: ", err)
+			fmt.Fprintln(os.Stderr, "Shit: ", err)
 		}
 
 		// ANSI is totally readable
