@@ -146,8 +146,8 @@ func loadConfig() configtofourget {
 	return cfg
 }
 
-// Apocalipsis virtual
 // This could be a perfect example for https://suckless.org/sucks/
+// The typesearch is the type that we want to search, for example web, thingtosearch is well, the thing to search
 func searchweb(typesearch string, thingtosearch string) {
 	searchegs := [10]string{"ddg", "brave", "yandex", "google", "google_api", "google_cse", "yahoo_japan", "startpage", "mojeek", "default"}
 	// If you ask "Why are you checking if the type is correct if its hardcoded into the if?" that is because so I don't fuck up the hardcoded thing
@@ -311,17 +311,12 @@ func main() {
 			}
 		case "setup":
 			setup()
-		}
-
-		searchtheweb := [5]string{"web", "images", "videos", "news", "music"}
-
-		for i := range searchtheweb {
-
-			if arg1 == searchtheweb[i] && arg2 != "" {
-				searchweb(searchtheweb[i], strings.ReplaceAll(arg2, " ", "+"))
-			}
-			if arg1 == searchtheweb[i] && arg2 == "" {
+		case "web", "music", "images", "news", "videos":
+			if arg2 == "" {
 				fmt.Println("Are you actually going to search something?")
+			}
+			if arg2 != "" {
+				searchweb(arg1, arg2)
 			}
 		}
 	}
