@@ -29,7 +29,7 @@ type configtofourget struct {
 func shitty_help() {
 	// Shitty help
 	subcommands := `
-    help [subcommand]                   Gives more information on how to use every subcommand
+    help [subcommand]                  Gives more information on how to use every subcommand
     web|images|videos|news|music        Search something on the web (nice looking output)
     vars                                Use 'help vars' to see all env vars
     setup                               Setup your instance and default search engine
@@ -55,7 +55,7 @@ func actualHelp(subcommand string) {
 	if subcommand == "vars" {
 		fmt.Println("GIVE_4GET_JSON=true will give the raw JSON given by the API.\n")
 		fmt.Println("4GET_COOKIE=INSERT_YOUR_PASS_COOKIE_HERE works for an instance which uses the captcha, so you use a cookie that already made the captcha, commonly with a single cookie you can make 100 requests in 24 hours, after that it will expire and you need to get a new one.\n")
-		fmt.Println("4GET_NEXT_PAGE=n n is the page you want to visit, mind you this is kind of slow since it requires to get the first npt, then the second one, so the bigger the number, the more time it will take(see https://4get.ca/api.txt#:~:text=Get%20the%20next%20page%20of%20results) sometimes servers also don't work gud and the other pages will not load\n")
+		fmt.Println("4GET_NEXT_PAGE=n n is the page you want to visit, mind you this is kind of slow since it requires to get the first npt, then the second one, so the bigger the number, the more time it will take(see https://git.haumea-sh.org/haumea/4get-cli/src/branch/main/docs/env_vars.md#4get_next_page-not-added-yet) sometimes servers also don't work gud and the other pages will not load\n")
 		os.Exit(0)
 	}
 
@@ -151,7 +151,6 @@ func loadConfig() configtofourget {
 func searchweb(typesearch string, thingtosearch string) {
 	searchegs := [10]string{"ddg", "brave", "yandex", "google", "google_api", "google_cse", "yahoo_japan", "startpage", "mojeek", "default"}
 	// If you ask "Why are you checking if the type is correct if its hardcoded into the if?" that is because so I don't fuck up the hardcoded thing
-	validTypes := [5]string{"web", "images", "videos", "news", "music"}
 	cfg := loadConfig()
 	envraw := os.Getenv("GIVE_4GET_JSON")
 	israw := false
@@ -162,14 +161,6 @@ func searchweb(typesearch string, thingtosearch string) {
 			os.Exit(1)
 		}
 		israw = panconqueso
-	}
-
-	var validtype bool
-
-	for i := range validTypes {
-		if typesearch == validTypes[i] {
-			validtype = true
-		}
 	}
 
 	if cfg.SelfSigned {
@@ -185,7 +176,7 @@ func searchweb(typesearch string, thingtosearch string) {
 		}
 	}
 
-	if israw && validtype {
+	if israw {
 		resp, err := http.Get("https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?s=" + string(thingtosearch))
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "Something happened when requesting the thing to the api: ", err)
@@ -205,7 +196,9 @@ func searchweb(typesearch string, thingtosearch string) {
 		}
 		fmt.Println(pretty.String())
 	}
-	if !israw && validtype {
+
+	// GREAT I NEED TO HANDLE DIFFERENT JSONS BECAUSE I LOVE HANDLING JSONS PEOPLE EXPLAIN IT SO WELL
+	if !israw {
 		// Un hombre se ha tirado de un puente, no se habia enterado que existe la muerte
 		resp, err := http.Get("https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?s=" + string(thingtosearch))
 		if err != nil {
@@ -224,26 +217,52 @@ func searchweb(typesearch string, thingtosearch string) {
 			fmt.Fprintln(os.Stderr, "Shit didn't work: ", err)
 			os.Exit(1)
 		}
-		var result map[string]json.RawMessage
-		if err := json.Unmarshal(body, &result); err != nil {
-			fmt.Fprintln(os.Stderr, "Very bad: ", err)
+
+		var results struct {
+			Npt string `json:"npt"`
+			Web []struct {
+				Title       string `json:"title"`
+				Description string `json:"description"`
+				Url         string `json:"url"`
+			} `json:"web"`
+			Music []struct {
+				Title       string `json:"title"`
+				Description string `json:"description"`
+				Url         string `json:"url"`
+				Views       int    `json:"views"`
+				Author      struct {
+					Name string `json:"name"`
+					Url  string `json:"url"`
+				} `json:"author"`
+			} `json:"song"`
+		}
+
+		if err := json.Unmarshal(body, &results); err != nil {
+			fmt.Fprintln(os.Stderr, "Shit: ", err)
 			os.Exit(1)
 		}
 
-		var results []struct {
-			Title       string `json:"title"`
-			URL         string `json:"url"`
-			Description string `json:"description"`
-			Related     string `json:"related"`
-		}
-		if err := json.Unmarshal(result["web"], &results); err != nil {
-			fmt.Fprintln(os.Stderr, "Shit: ", err)
+		// ANSI is totally readable
+		switch typesearch {
+		case "web":
+			for _, item := range results.Web {
+				fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n└Description:\033[0;93m%s\033[0;93m\n\n", item.Title, item.Url, item.Description)
+			}
+		case "images":
+			fmt.Println("Sorry, maybe next time, too lazy to implement the kitty graphics protocol right now")
+		case "videos":
+
+		case "news":
+
+		case "music":
+			for _, item := range results.Music {
+				fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n├Description: \033[0;93m%s\033[0;93m\033[0m\n├Views: \033[100m\033[96m%s\033[96m\033[31m\033[0m\n├Author: \033[0;94m%s\033[0;94m\033[0m\n  └──URL: \033[0;97m%s\033[0;97m\n\n", item.Title, item.Url, item.Description, strconv.Itoa(item.Views), item.Author.Name, item.Author.Url)
+			}
+		default:
+			fmt.Fprint(os.Stderr, "Not a valid type to search you idiot(don't worry this is fault of the developer that is retarded, not your fault, just report this bug)")
+			os.Exit(1)
 		}
 
-		// ANSI is totally readable
-		for _, item := range results {
-			fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n└Description:\033[0;93m%s\033[0;93m\n\n", item.Title, item.URL, item.Description)
-		}
 	}
 }
 
@@ -293,18 +312,17 @@ func main() {
 		case "setup":
 			setup()
 		}
-	}
 
-	searchtheweb := [5]string{"web", "images", "videos", "news", "music"}
+		searchtheweb := [5]string{"web", "images", "videos", "news", "music"}
 
-	for i := range searchtheweb {
+		for i := range searchtheweb {
 
-		if arg1 == searchtheweb[i] && arg2 != "" {
-			searchweb(searchtheweb[i], strings.ReplaceAll(arg2, " ", "%20"))
+			if arg1 == searchtheweb[i] && arg2 != "" {
+				searchweb(searchtheweb[i], strings.ReplaceAll(arg2, " ", "+"))
+			}
+			if arg1 == searchtheweb[i] && arg2 == "" {
+				fmt.Println("Are you actually going to search something?")
+			}
 		}
-		if arg1 == searchtheweb[i] && arg2 == "" {
-			fmt.Println("Are you actually going to search something?")
-		}
 	}
-
 }
