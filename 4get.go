@@ -29,7 +29,7 @@ type configtofourget struct {
 func shitty_help() {
 	// Shitty help
 	subcommands := `
-    help [subcommand]                  Gives more information on how to use every subcommand
+    help [subcommand]                   Gives more information on how to use every subcommand
     web|images|videos|news|music        Search something on the web (nice looking output)
     vars                                Use 'help vars' to see all env vars
     setup                               Setup your instance and default search engine

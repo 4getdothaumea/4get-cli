@@ -13,7 +13,7 @@ GIVE_4GET_JSON=true will give the raw JSON given by the API.
 
 4GET_COOKIE=INSERT_YOUR_PASS_COOKIE_HERE works for an instance which uses the captcha, so you use a cookie that already made the captcha, commonly with a single cookie you can make 100 requests in 24 hours, after that it will expire and you need to get a new one.
 
-4GET_NEXT_PAGE=n n is the page you want to visit, mind you this is kind of slow since it requires to get the first npt, then the second one, so the bigger the number, the more time it will take(see https://4get.ca/api.txt#:~:text=Get%20the%20next%20page%20of%20results) sometimes servers also don't work gud and the other pages will not load
+4GET_NEXT_PAGE=n n is the page you want to visit, mind you this is kind of slow since it requires to get the first npt, then the second one, so the bigger the number, the more time it will take(see https://git.haumea-sh.org/haumea/4get-cli/src/branch/main/docs/env_vars.md#4get_next_page-not-added-yet) sometimes servers also don't work gud and the other pages will not load
 ```
 
 But I want to give more details and in markdown since in plain text it looks ugly lol
