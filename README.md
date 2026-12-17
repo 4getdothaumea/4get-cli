@@ -34,8 +34,8 @@ When clicking the issues section it will redirect you to https://github.com/4get
 
 - [ ]Implement cookie support for instances with captcha
 - [ ]Render images when searching images
-- [ ]Implement npt support
-- [ ]Cache responses
+- [ ]Implement npt support: The program does receive the npt, but does nothing with it(yet)
+- [ ]Cache responses for 10 minutes
 - [x]Make the output look nice
 - [ ]Make a rewrite of 4get with Go and call it 4got
-- [ ]Make images|videos|news|music work
+- [x]Make images|videos|news|music work
