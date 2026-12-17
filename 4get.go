@@ -10,6 +10,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // The arguments things, is in the name you idiot
@@ -82,7 +83,7 @@ func actualHelp(subcommand string) {
 	}
 }
 
-// How the fuck am I going to do this json no worky last time :(
+// This just makes the setup, very basic
 func setup() {
 	// Make the shitty variables
 	// For setup
@@ -225,6 +226,24 @@ func searchweb(typesearch string, thingtosearch string) {
 				Description string `json:"description"`
 				Url         string `json:"url"`
 			} `json:"web"`
+			Videos []struct {
+				Title       string `json:"title"`
+				Description string `json:"description"`
+				Url         string `json:"url"`
+				Views       int    `json:"views"`
+				Duration    int    `json:"duration"`
+				Author      struct {
+					Name string `json:"name"`
+					Url  string `json:"url"`
+				}
+			} `json:"video"`
+			News []struct {
+				Title       string `json:"title"`
+				Author      string `json:"author"`
+				Url         string `json:"url"`
+				Description string `json:"description"`
+				Date        int64  `json:"date"`
+			} `json:"news"`
 			Music []struct {
 				Title       string `json:"title"`
 				Description string `json:"description"`
@@ -251,9 +270,15 @@ func searchweb(typesearch string, thingtosearch string) {
 		case "images":
 			fmt.Println("Sorry, maybe next time, too lazy to implement the kitty graphics protocol right now")
 		case "videos":
-
+			for _, item := range results.Videos {
+				fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n├Description: \033[0;93m%s\033[0;93m\033[0m\n├Duration: \033[0;92m%s\033[0;92m\033[0m seconds \n├Views: \033[100m\033[96m%s\033[96m\033[31m\033[0m\n├Author: \033[0;94m%s\033[0;94m\033[0m\n  └──URL: \033[0;97m%s\033[0;97m\n\n", item.Title, item.Url, item.Description, strconv.Itoa(item.Duration), strconv.Itoa(item.Views), item.Author.Name, item.Author.Url)
+			}
 		case "news":
+			for _, item := range results.News {
+				readable := time.Unix(item.Date, 0).UTC().Format(time.RFC1123)
+				fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n├Description: \033[0;93m%s\033[0;93m\033[0m\n├Author: \033[0;94m%s\033[0;94m\033[0m\n├Date: %s \n", item.Title, item.Url, item.Description, item.Author, readable)
 
+			}
 		case "music":
 			for _, item := range results.Music {
 				fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n├Description: \033[0;93m%s\033[0;93m\033[0m\n├Views: \033[100m\033[96m%s\033[96m\033[31m\033[0m\n├Author: \033[0;94m%s\033[0;94m\033[0m\n  └──URL: \033[0;97m%s\033[0;97m\n\n", item.Title, item.Url, item.Description, strconv.Itoa(item.Views), item.Author.Name, item.Author.Url)
