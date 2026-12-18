@@ -1,4 +1,6 @@
-# 4get command-line interface(WIP)
+# 4get command-line interface
+
+>I consider this a well done project, there is some thing left to do(see [To do](#to-do) but its usable)
 
 Uhh, so this tool is just practice to handle http requests and JSON, it isn't very serious but you can still use it anyways
 
