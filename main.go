@@ -200,12 +200,25 @@ func searchweb(typesearch string, thingtosearch string) {
 			thing = "https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?npt=" + customnpt
 		}
 
-		resp, err := http.Get(thing)
+		req, err := http.NewRequest(http.MethodGet, thing, nil)
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "Something happened when requesting the thing to the api: ", err)
+			fmt.Fprintln(os.Stderr, "Could not create request:", err)
 			os.Exit(1)
 		}
 
+		if os.Getenv("COOKIE_4GET") != "" {
+			req.AddCookie(&http.Cookie{
+				Name:  "pass",
+				Value: os.Getenv("COOKIE_4GET"),
+			})
+		}
+
+		client := &http.Client{Timeout: 15 * time.Second}
+		resp, err := client.Do(req)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "Something happened when requesting the thing to the API:", err)
+			os.Exit(1)
+		}
 		defer resp.Body.Close()
 
 		body, err := io.ReadAll(resp.Body)
@@ -223,17 +236,30 @@ func searchweb(typesearch string, thingtosearch string) {
 	// GREAT I NEED TO HANDLE DIFFERENT JSONS BECAUSE I LOVE HANDLING JSONS PEOPLE EXPLAIN IT SO WELL
 	if !israw {
 		// Un hombre se ha tirado de un puente, no se habia enterado que existe la muerte
-		var thingytogetidkfuckthisshittysoftware string
+		var thing string
 		if customnpt == "" {
-			thingytogetidkfuckthisshittysoftware = "https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?s=" + string(thingtosearch)
-		}
-		if customnpt != "" {
-			thingytogetidkfuckthisshittysoftware = "https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?npt=" + customnpt
+			thing = "https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?s=" + string(thingtosearch)
+		} else {
+			thing = "https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?npt=" + customnpt
 		}
 
-		resp, err := http.Get(thingytogetidkfuckthisshittysoftware)
+		req, err := http.NewRequest(http.MethodGet, thing, nil)
 		if err != nil {
-			fmt.Fprintln(os.Stderr, "Something happened when requesting the thing to the api: ", err)
+			fmt.Fprintln(os.Stderr, "Could not create request:", err)
+			os.Exit(1)
+		}
+
+		if os.Getenv("COOKIE_4GET") != "" {
+			req.AddCookie(&http.Cookie{
+				Name:  "pass",
+				Value: os.Getenv("COOKIE_4GET"),
+			})
+		}
+
+		client := &http.Client{Timeout: 15 * time.Second}
+		resp, err := client.Do(req)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "Something happened when requesting the thing to the API:", err)
 			os.Exit(1)
 		}
 		defer resp.Body.Close()

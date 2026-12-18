@@ -37,8 +37,8 @@ See [PACT.md](PACT.md)
 ## To do
 
 - [ ]Implement cookie support for instances with captcha
-- [ ]~~Render images when searching images~~
-- [x]Implement npt support: Kind of? Its very weird and the output is very weird, even the clanker made a bad result lol
+- [ ]~~Render images when searching images~~ The kitty image protocol is so weird fuck that shit
+- [x]Implement npt support
 - [ ]Cache responses for 10 minutes
 - [x]Make the output look nice
 - [ ]Make a rewrite of 4get with Go and call it 4got
