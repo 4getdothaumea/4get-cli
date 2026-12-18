@@ -27,6 +27,8 @@ After that very simple setup you can just use it, to know the commands just run
 ```bash
 ./4get
 ```
+
+If you want to change the colors edit the variables of [tui/tui.go](tui/tui.go)
 ## Issues
 When clicking the issues section it will redirect you to https://github.com/4getdothaumea/4get-cli/issues , if you don't want to use github just send me an email at 4get.haumea@proton.me following [the template](template.md), just beware, I barely check that email
 
@@ -36,7 +38,7 @@ See [PACT.md](PACT.md)
 ## To do
 
 - [ ]Implement cookie support for instances with captcha
-- [ ]Render images when searching images
+- [ ]~~Render images when searching images~~
 - [ ]Implement npt support: The program does receive the npt, but does nothing with it(yet)
 - [ ]Cache responses for 10 minutes
 - [x]Make the output look nice

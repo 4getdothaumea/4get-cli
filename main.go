@@ -1,7 +1,6 @@
 package main
 
 import (
-	"4get/tui"
 	"bytes"
 	"crypto/tls"
 	"encoding/json"
@@ -230,6 +229,13 @@ func searchweb(typesearch string, thingtosearch string) {
 				Description string `json:"description"`
 				Url         string `json:"url"`
 			} `json:"web"`
+			Images []struct {
+				Title  string `json:"title"`
+				Url    string `json:"url"`
+				Source []struct {
+					Url string `json:"url"`
+				} `json:"source"`
+			} `json:"image"`
 			Videos []struct {
 				Title       string `json:"title"`
 				Description string `json:"description"`
@@ -272,8 +278,9 @@ func searchweb(typesearch string, thingtosearch string) {
 				fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n└Description:\033[0;93m%s\033[0;93m\n\n", item.Title, item.Url, item.Description)
 			}
 		case "images":
-			tui.EnterTUI()
-			tui.ExitTUI()
+			for _, item := range results.Images {
+				fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n└Source: \033[1;95m%s\033[1;95m\n\n", item.Title, item.Url, "https://"+cfg.Instancefourget+"/proxy?i="+item.Source[0].Url)
+			}
 		case "videos":
 			for _, item := range results.Videos {
 				fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n├Description: \033[0;93m%s\033[0;93m\033[0m\n├Duration: \033[0;92m%s\033[0;92m\033[0m seconds \n├Views: \033[100m\033[96m%s\033[96m\033[31m\033[0m\n└Author: \033[0;94m%s\033[0;94m\033[0m\n  └──URL: \033[0;97m%s\033[0;97m\n\n", item.Title, item.Url, item.Description, strconv.Itoa(item.Duration), strconv.Itoa(item.Views), item.Author.Name, item.Author.Url)
