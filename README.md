@@ -38,7 +38,7 @@ See [PACT.md](PACT.md)
 
 - [ ]Implement cookie support for instances with captcha
 - [ ]~~Render images when searching images~~
-- [ ]Implement npt support: The program does receive the npt, but does nothing with it(yet)
+- [x]Implement npt support: Kind of? Its very weird and the output is very weird, even the clanker made a bad result lol
 - [ ]Cache responses for 10 minutes
 - [x]Make the output look nice
 - [ ]Make a rewrite of 4get with Go and call it 4got

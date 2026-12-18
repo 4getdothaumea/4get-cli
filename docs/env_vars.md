@@ -1,22 +1,6 @@
 # Environment variables
 
-So, if you execute
-
-```bash
-./4get help vars
-```
-
-It will give this output:
-
-```txt
-GIVE_4GET_JSON=true will give the raw JSON given by the API.
-
-4GET_COOKIE=INSERT_YOUR_PASS_COOKIE_HERE works for an instance which uses the captcha, so you use a cookie that already made the captcha, commonly with a single cookie you can make 100 requests in 24 hours, after that it will expire and you need to get a new one.
-
-4GET_NEXT_PAGE=n n is the page you want to visit, mind you this is kind of slow since it requires to get the first npt, then the second one, so the bigger the number, the more time it will take(see https://git.haumea-sh.org/haumea/4get-cli/src/branch/main/docs/env_vars.md#4get_next_page-not-added-yet) sometimes servers also don't work gud and the other pages will not load
-```
-
-But I want to give more details and in markdown since in plain text it looks ugly lol
+I want to give more details and in markdown since in plain text it looks ugly lol
 
 ## GIVE_4GET_JSON
 This one if its true as in the help thing it will give the raw JSON given by the API.
@@ -37,3 +21,8 @@ user after a request has been made.
 ```
 
 And while this is good, it makes getting specific pages not hard, but tricky, so, for example, if I want to get the third page 4get.go needs to request the first page, then request the second page with the npt, and then the npt that the second page gives needs to be requested to actually get the third page, and because of that if a normal request takes 1-2 seconds when requesting the third page using the npt it can take around 4-6 seconds(it also depends on the instance and your internet, this is just an approximation)
+
+This only works without GIVE_4GET_JSON
+
+## NPT_4GET
+Give a custom NPT to make 4get-cli handle it, just works when GIVE_4GET_JSON is true
