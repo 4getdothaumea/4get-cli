@@ -276,7 +276,7 @@ func searchweb(typesearch string, thingtosearch string) {
 		case "news":
 			for _, item := range results.News {
 				readable := time.Unix(item.Date, 0).UTC().Format(time.RFC1123)
-				fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n├Description: \033[0;93m%s\033[0;93m\033[0m\n├Author: \033[0;94m%s\033[0;94m\033[0m\n├Date: %s \n", item.Title, item.Url, item.Description, item.Author, readable)
+				fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n├Description: \033[0;93m%s\033[0;93m\033[0m\n├Author: \033[0;94m%s\033[0;94m\033[0m\n├Date: %s \n\n", item.Title, item.Url, item.Description, item.Author, readable)
 
 			}
 		case "music":
