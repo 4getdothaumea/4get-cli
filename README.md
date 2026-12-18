@@ -31,7 +31,7 @@ After that very simple setup you can just use it, to know the commands just run
 When clicking the issues section it will redirect you to https://github.com/4getdothaumea/4get-cli/issues , if you don't want to use github just send me an email at 4get.haumea@proton.me following [the template](template.md), just beware, I barely check that email
 
 ## AI Usage
-See [PACT.md](pact.md)
+See [PACT.md](PACT.md)
 
 ## To do
 
