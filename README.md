@@ -13,7 +13,7 @@ So, to use this is very simple, first you need to build it with go like:
 > Make sure you have go installed in your system
 
 ```bash
-go build 4get.go
+go build -o 4get main.go
 ```
 
 After that you just do
@@ -29,6 +29,9 @@ After that very simple setup you can just use it, to know the commands just run
 ```
 ## Issues
 When clicking the issues section it will redirect you to https://github.com/4getdothaumea/4get-cli/issues , if you don't want to use github just send me an email at 4get.haumea@proton.me following [the template](template.md), just beware, I barely check that email
+
+## AI Usage
+See [PACT.md](pact.md)
 
 ## To do
 

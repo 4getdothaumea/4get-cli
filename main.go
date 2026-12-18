@@ -1,6 +1,7 @@
 package main
 
 import (
+	"4get/tui"
 	"bytes"
 	"crypto/tls"
 	"encoding/json"
@@ -54,9 +55,12 @@ func actualHelp(subcommand string) {
 	repetitiveShit := [5]string{"web", "images", "videos", "news", "music"}
 
 	if subcommand == "vars" {
-		fmt.Println("GIVE_4GET_JSON=true will give the raw JSON given by the API.\n")
-		fmt.Println("4GET_COOKIE=INSERT_YOUR_PASS_COOKIE_HERE works for an instance which uses the captcha, so you use a cookie that already made the captcha, commonly with a single cookie you can make 100 requests in 24 hours, after that it will expire and you need to get a new one.\n")
-		fmt.Println("4GET_NEXT_PAGE=n n is the page you want to visit, mind you this is kind of slow since it requires to get the first npt, then the second one, so the bigger the number, the more time it will take(see https://git.haumea-sh.org/haumea/4get-cli/src/branch/main/docs/env_vars.md#4get_next_page-not-added-yet) sometimes servers also don't work gud and the other pages will not load\n")
+		fmt.Println("GIVE_4GET_JSON=true will give the raw JSON given by the API.")
+		fmt.Println()
+		fmt.Println("4GET_COOKIE=INSERT_YOUR_PASS_COOKIE_HERE works for an instance which uses the captcha, so you use a cookie that already made the captcha, commonly with a single cookie you can make 100 requests in 24 hours, after that it will expire and you need to get a new one.")
+		fmt.Println()
+		fmt.Println("4GET_NEXT_PAGE=n n is the page you want to visit, mind you this is kind of slow since it requires to get the first npt, then the second one, so the bigger the number, the more time it will take(see https://git.haumea-sh.org/haumea/4get-cli/src/branch/main/docs/env_vars.md#4get_next_page-not-added-yet) sometimes servers also don't work gud and the other pages will not load")
+		fmt.Println()
 		os.Exit(0)
 	}
 
@@ -268,7 +272,8 @@ func searchweb(typesearch string, thingtosearch string) {
 				fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n└Description:\033[0;93m%s\033[0;93m\n\n", item.Title, item.Url, item.Description)
 			}
 		case "images":
-			fmt.Println("Sorry, maybe next time, too lazy to implement the kitty graphics protocol right now")
+			tui.EnterTUI()
+			tui.ExitTUI()
 		case "videos":
 			for _, item := range results.Videos {
 				fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n├Description: \033[0;93m%s\033[0;93m\033[0m\n├Duration: \033[0;92m%s\033[0;92m\033[0m seconds \n├Views: \033[100m\033[96m%s\033[96m\033[31m\033[0m\n└Author: \033[0;94m%s\033[0;94m\033[0m\n  └──URL: \033[0;97m%s\033[0;97m\n\n", item.Title, item.Url, item.Description, strconv.Itoa(item.Duration), strconv.Itoa(item.Views), item.Author.Name, item.Author.Url)
