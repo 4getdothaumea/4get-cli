@@ -58,9 +58,9 @@ func actualHelp(subcommand string) {
 		fmt.Println()
 		fmt.Println("COOKIE_4GET=INSERT_YOUR_PASS_COOKIE_HERE works for an instance which uses the captcha, so you use a cookie that already made the captcha, commonly with a single cookie you can make 100 requests in 24 hours, after that it will expire and you need to get a new one.")
 		fmt.Println()
-		fmt.Println("NEXT_PAGE_4GET=n n is the page you want to visit, mind you this is kind of slow since it requires to get the first npt, then the second one, so the bigger the number, the more time it will take(see https://git.haumea-sh.org/haumea/4get-cli/src/branch/main/docs/env_vars.md#4get_next_page-not-added-yet) sometimes servers also don't work gud and the other pages will not load")
+		fmt.Println("NPT_4GET=yournpthere is so you put a custom npt, useful if you want the next page")
 		fmt.Println()
-		fmt.Println("NPT_4GET=yournpthere is so you put a custom npt, useful if you are using GIVE_4GET_JSON")
+		fmt.Println("GIVE_ME_NPT_4GET=true will give you the npt so you can see the next page by yourself")
 		os.Exit(0)
 	}
 
@@ -151,40 +151,23 @@ func loadConfig() configtofourget {
 	return cfg
 }
 
-// A clanker made this
-func fetchNextPage(typesearch string, instance string, npt string) ([]byte, error) {
-	url := "https://" + instance + "/api/v1/" +
-		typesearch + "?npt=" + npt
-
-	resp, err := http.Get(url)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("API returned HTTP %d", resp.StatusCode)
-	}
-
-	return io.ReadAll(resp.Body)
-}
-
 // This could be a perfect example for https://suckless.org/sucks/
 // The typesearch is the type that we want to search, for example web, thingtosearch is well, the thing to search
 func searchweb(typesearch string, thingtosearch string) {
 	customnpt := os.Getenv("NPT_4GET")
-	nextpage := os.Getenv("NEXT_PAGE_4GET")
-	var nextpageint int64
-	if nextpage != "" {
-		nextpageintif, err := strconv.ParseInt(nextpage, 10, 8)
-		if err != nil {
-			fmt.Fprint(os.Stderr, "Shit:", err)
-		}
-		nextpageint = nextpageintif
-	}
 	searchegs := [10]string{"ddg", "brave", "yandex", "google", "google_api", "google_cse", "yahoo_japan", "startpage", "mojeek", "default"}
 	// If you ask "Why are you checking if the type is correct if its hardcoded into the if?" that is because so I don't fuck up the hardcoded thing
 	cfg := loadConfig()
+	givenpt := os.Getenv("GIVE_ME_NPT_4GET")
+	var givenptbool bool
+	if givenpt != "" {
+		givenptboolif, err := strconv.ParseBool(givenpt)
+		if err != nil {
+			fmt.Fprint(os.Stderr, "Oops, something happened: ", err)
+			os.Exit(1)
+		}
+		givenptbool = givenptboolif
+	}
 	give4getjson := os.Getenv("GIVE_4GET_JSON")
 	israw := false
 	if give4getjson != "" {
@@ -240,7 +223,15 @@ func searchweb(typesearch string, thingtosearch string) {
 	// GREAT I NEED TO HANDLE DIFFERENT JSONS BECAUSE I LOVE HANDLING JSONS PEOPLE EXPLAIN IT SO WELL
 	if !israw {
 		// Un hombre se ha tirado de un puente, no se habia enterado que existe la muerte
-		resp, err := http.Get("https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?s=" + string(thingtosearch))
+		var thingytogetidkfuckthisshittysoftware string
+		if customnpt == "" {
+			thingytogetidkfuckthisshittysoftware = "https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?s=" + string(thingtosearch)
+		}
+		if customnpt != "" {
+			thingytogetidkfuckthisshittysoftware = "https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?npt=" + customnpt
+		}
+
+		resp, err := http.Get(thingytogetidkfuckthisshittysoftware)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "Something happened when requesting the thing to the api: ", err)
 			os.Exit(1)
@@ -258,6 +249,7 @@ func searchweb(typesearch string, thingtosearch string) {
 			os.Exit(1)
 		}
 
+		// ALL THE TIME
 		var results struct {
 			Npt string `json:"npt"`
 			Web []struct {
@@ -306,85 +298,47 @@ func searchweb(typesearch string, thingtosearch string) {
 			os.Exit(1)
 		}
 
-		if nextpage == "" {
-			switch typesearch {
-			case "web":
-				for _, item := range results.Web {
-					fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n└Description:\033[0;93m%s\033[0;93m\n\n", item.Title, item.Url, item.Description)
-				}
-			case "images":
-				for _, item := range results.Images {
-					fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n└Source: \033[1;95m%s\033[1;95m\n\n", item.Title, item.Url, "https://"+cfg.Instancefourget+"/proxy?i="+item.Source[0].Url)
-				}
-			case "videos":
-				for _, item := range results.Videos {
-					fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n├Description: \033[0;93m%s\033[0;93m\033[0m\n├Duration: \033[0;92m%s\033[0;92m\033[0m seconds \n├Views: \033[100m\033[96m%s\033[96m\033[31m\033[0m\n└Author: \033[0;94m%s\033[0;94m\033[0m\n  └──URL: \033[0;97m%s\033[0;97m\n\n", item.Title, item.Url, item.Description, strconv.Itoa(item.Duration), strconv.Itoa(item.Views), item.Author.Name, item.Author.Url)
-				}
-			case "news":
-				for _, item := range results.News {
-					readable := time.Unix(item.Date, 0).UTC().Format(time.RFC1123)
-					fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n├Description: \033[0;93m%s\033[0;93m\033[0m\n├Author: \033[0;94m%s\033[0;94m\033[0m\n└Date: %s \n\n", item.Title, item.Url, item.Description, item.Author, readable)
-
-				}
-			case "music":
-				for _, item := range results.Music {
-					fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n├Description: \033[0;93m%s\033[0;93m\033[0m\n├Views: \033[100m\033[96m%s\033[96m\033[31m\033[0m\n└Author: \033[0;94m%s\033[0;94m\033[0m\n  └──URL: \033[0;97m%s\033[0;97m\n\n", item.Title, item.Url, item.Description, strconv.Itoa(item.Views), item.Author.Name, item.Author.Url)
-				}
-			default:
-				fmt.Fprint(os.Stderr, "Not a valid type to search you idiot(don't worry this is fault of the developer that is retarded, not your fault, just report this bug)")
-				os.Exit(1)
+		switch typesearch {
+		case "web":
+			for _, item := range results.Web {
+				fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n└Description:\033[0;93m%s\033[0;93m\033[0m\n\n", item.Title, item.Url, item.Description)
 			}
-		}
-
-		for i := int64(0); i < nextpageint; i++ {
-			if results.Npt == "" {
-				fmt.Println("No more pages available.")
-				break
+			if givenptbool {
+				fmt.Println("Fine, the npt is: ", results.Npt)
 			}
-
-			body, err := fetchNextPage(
-				typesearch,
-				cfg.Instancefourget,
-				results.Npt,
-			)
-
-			if err != nil {
-				fmt.Fprintln(os.Stderr, err)
-				os.Exit(1)
+		case "images":
+			for _, item := range results.Images {
+				fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n└Source: \033[1;95m%s\033[1;95m\033[0m\n\n", item.Title, item.Url, "https://"+cfg.Instancefourget+"/proxy?i="+item.Source[0].Url)
+				if givenptbool {
+					fmt.Println("Fine, the npt is: ", results.Npt)
+				}
 			}
-
-			if err := json.Unmarshal(body, &results); err != nil {
-				fmt.Fprintln(os.Stderr, err)
-				os.Exit(1)
+		case "videos":
+			for _, item := range results.Videos {
+				fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n├Description: \033[0;93m%s\033[0;93m\033[0m\n├Duration: \033[0;92m%s\033[0;92m\033[0m seconds \n├Views: \033[100m\033[96m%s\033[96m\033[31m\033[0m\n└Author: \033[0;94m%s\033[0;94m\033[0m\n  └──URL: \033[0;97m%s\033[0;97m\033[0m\n\n", item.Title, item.Url, item.Description, strconv.Itoa(item.Duration), strconv.Itoa(item.Views), item.Author.Name, item.Author.Url)
+				if givenptbool {
+					fmt.Println("Fine, the npt is: ", results.Npt)
+				}
 			}
-			switch typesearch {
-			case "web":
-				for _, item := range results.Web {
-					fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n└Description:\033[0;93m%s\033[0;93m\n\n", item.Title, item.Url, item.Description)
+		case "news":
+			for _, item := range results.News {
+				readable := time.Unix(item.Date, 0).UTC().Format(time.RFC1123)
+				fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n├Description: \033[0;93m%s\033[0;93m\033[0m\n├Author: \033[0;94m%s\033[0;94m\033[0m\n└Date: %s \n\n", item.Title, item.Url, item.Description, item.Author, readable)
+				if givenptbool {
+					fmt.Println("Fine, the npt is: ", results.Npt)
 				}
-			case "images":
-				for _, item := range results.Images {
-					fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n└Source: \033[1;95m%s\033[1;95m\n\n", item.Title, item.Url, "https://"+cfg.Instancefourget+"/proxy?i="+item.Source[0].Url)
-				}
-			case "videos":
-				for _, item := range results.Videos {
-					fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n├Description: \033[0;93m%s\033[0;93m\033[0m\n├Duration: \033[0;92m%s\033[0;92m\033[0m seconds \n├Views: \033[100m\033[96m%s\033[96m\033[31m\033[0m\n└Author: \033[0;94m%s\033[0;94m\033[0m\n  └──URL: \033[0;97m%s\033[0;97m\n\n", item.Title, item.Url, item.Description, strconv.Itoa(item.Duration), strconv.Itoa(item.Views), item.Author.Name, item.Author.Url)
-				}
-			case "news":
-				for _, item := range results.News {
-					readable := time.Unix(item.Date, 0).UTC().Format(time.RFC1123)
-					fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n├Description: \033[0;93m%s\033[0;93m\033[0m\n├Author: \033[0;94m%s\033[0;94m\033[0m\n└Date: %s \n\n", item.Title, item.Url, item.Description, item.Author, readable)
-
-				}
-			case "music":
-				for _, item := range results.Music {
-					fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n├Description: \033[0;93m%s\033[0;93m\033[0m\n├Views: \033[100m\033[96m%s\033[96m\033[31m\033[0m\n└Author: \033[0;94m%s\033[0;94m\033[0m\n  └──URL: \033[0;97m%s\033[0;97m\n\n", item.Title, item.Url, item.Description, strconv.Itoa(item.Views), item.Author.Name, item.Author.Url)
-				}
-			default:
-				fmt.Fprint(os.Stderr, "Not a valid type to search you idiot(don't worry this is fault of the developer that is retarded, not your fault, just report this bug)")
-				os.Exit(1)
 
 			}
+		case "music":
+			for _, item := range results.Music {
+				fmt.Printf("\033[31;1;4m%s\033[0m\n├URL: \033[0;97m%s\033[0;97m\033[0m \n├Description: \033[0;93m%s\033[0;93m\033[0m\n├Views: \033[100m\033[96m%s\033[96m\033[31m\033[0m\n└Author: \033[0;94m%s\033[0;94m\033[0m\n  └──URL: \033[0;97m%s\033[0;97m\033[0m\n\n", item.Title, item.Url, item.Description, strconv.Itoa(item.Views), item.Author.Name, item.Author.Url)
+				if givenptbool {
+					fmt.Println("Fine, the npt is: ", results.Npt)
+				}
+			}
+		default:
+			fmt.Fprint(os.Stderr, "Not a valid type to search you idiot(don't worry this is fault of the developer that is retarded, not your fault, just report this bug)")
+			os.Exit(1)
 
 		}
 
