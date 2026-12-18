@@ -36,7 +36,8 @@ See [PACT.md](PACT.md)
 
 ## To do
 
-- [ ]Implement cookie support for instances with captcha
+- [x]Implement cookie support for instances with captcha
+- [ ]Implement support for different search engines(not just the default one)
 - [ ]~~Render images when searching images~~ The kitty image protocol is so weird fuck that shit
 - [x]Implement npt support
 - [ ]Cache responses for 10 minutes
