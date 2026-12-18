@@ -28,7 +28,6 @@ After that very simple setup you can just use it, to know the commands just run
 ./4get
 ```
 
-If you want to change the colors edit the variables of [tui/tui.go](tui/tui.go)
 ## Issues
 When clicking the issues section it will redirect you to https://github.com/4getdothaumea/4get-cli/issues , if you don't want to use github just send me an email at 4get.haumea@proton.me following [the template](template.md), just beware, I barely check that email
 
