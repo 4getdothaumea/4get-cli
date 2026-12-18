@@ -194,10 +194,19 @@ func searchweb(typesearch string, thingtosearch string) {
 
 	if israw {
 		var thing string
-		if customnpt == "" {
-			thing = "https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?s=" + string(thingtosearch)
+		if cfg.Searcheg == "default" {
+			if customnpt == "" {
+				thing = "https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?s=" + string(thingtosearch)
+			} else {
+				thing = "https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?npt=" + customnpt
+			}
 		} else {
-			thing = "https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?npt=" + customnpt
+			if customnpt == "" {
+				thing = "https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?s=" + string(thingtosearch) + "&scraper=" + cfg.Searcheg
+			} else {
+				thing = "https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?npt=" + customnpt
+			}
+
 		}
 
 		req, err := http.NewRequest(http.MethodGet, thing, nil)
@@ -237,10 +246,19 @@ func searchweb(typesearch string, thingtosearch string) {
 	if !israw {
 		// Un hombre se ha tirado de un puente, no se habia enterado que existe la muerte
 		var thing string
-		if customnpt == "" {
-			thing = "https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?s=" + string(thingtosearch)
+		if cfg.Searcheg == "default" {
+			if customnpt == "" {
+				thing = "https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?s=" + string(thingtosearch)
+			} else {
+				thing = "https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?npt=" + customnpt
+			}
 		} else {
-			thing = "https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?npt=" + customnpt
+			if customnpt == "" {
+				thing = "https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?s=" + string(thingtosearch) + "&scraper=" + cfg.Searcheg
+			} else {
+				thing = "https://" + cfg.Instancefourget + "/api/v1/" + typesearch + "?npt=" + customnpt
+			}
+
 		}
 
 		req, err := http.NewRequest(http.MethodGet, thing, nil)

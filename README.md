@@ -1,6 +1,6 @@
 # 4get command-line interface
 
->I consider this a well done project, there is some thing left to do(see [To do](#to-do)) but its usable
+I consider this a finished project lol
 
 Uhh, so this tool is just practice to handle http requests and JSON, it isn't very serious but you can still use it anyways
 
@@ -39,10 +39,8 @@ See [PACT.md](PACT.md)
 ## To do
 
 - [x]Implement cookie support for instances with captcha
-- [ ]Implement support for different search engines(not just the default one)
-- [ ]~~Render images when searching images~~ The kitty image protocol is so weird fuck that shit
+- [x]Implement support for different search engines(not just the default one)
 - [x]Implement npt support
-- [ ]Cache responses for 10 minutes
 - [x]Make the output look nice
 - [ ]Make a rewrite of 4get with Go and call it 4got
 - [x]Make images|videos|news|music work
