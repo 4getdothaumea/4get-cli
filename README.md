@@ -38,9 +38,9 @@ See [PACT.md](PACT.md)
 
 ## To do
 
-- [x]Implement cookie support for instances with captcha
-- [x]Implement support for different search engines(not just the default one)
-- [x]Implement npt support
-- [x]Make the output look nice
-- [ ]Make a rewrite of 4get with Go and call it 4got
-- [x]Make images|videos|news|music work
+- [x] Implement cookie support for instances with captcha
+- [x] Implement support for different search engines(not just the default one)
+- [x] Implement npt support
+- [x] Make the output look nice
+- [ ] Make a rewrite of 4get with Go and call it 4got
+- [x] Make images|videos|news|music work
